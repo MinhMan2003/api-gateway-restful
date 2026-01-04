@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway - Quản lý Máy bán hàng</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-store"></i> API Gateway</h1>
+                <p>Quản lý Máy bán hàng</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="products">
+                    <i class="fas fa-box"></i> Sản phẩm
+                </a>
+                <a href="#" class="nav-item" data-page="inventory">
+                    <i class="fas fa-warehouse"></i> Tồn kho
+                </a>
+                <a href="#" class="nav-item" data-page="machines">
+                    <i class="fas fa-server"></i> Máy bán hàng
+                </a>
+                <a href="#" class="nav-item" data-page="orders">
+                    <i class="fas fa-shopping-cart"></i> Đơn hàng
+                </a>
+                <a href="#" class="nav-item" data-page="payments">
+                    <i class="fas fa-qrcode"></i> Thanh toán
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <i class="fas fa-chart-bar"></i> Báo cáo
+                </a>
+                <a href="#" class="nav-item" data-page="notifications">
+                    <i class="fas fa-bell"></i> Thông báo
+                    <span class="badge" id="notification-badge" style="display: none;">0</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Làm mới
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-products">0</h3>
+                            <p>Tổng sản phẩm</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-machines">0</h3>
+                            <p>Tổng máy</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-orders">0</h3>
+                            <p>Tổng đơn hàng</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="low-stock-count">0</h3>
+                            <p>Sản phẩm sắp hết</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Đơn hàng gần đây</h3>
+                        <div id="recent-orders" class="table-container"></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Thông báo mới</h3>
+                        <div id="recent-notifications" class="notifications-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div id="products-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="showAddProductModal()">
+                        <i class="fas fa-plus"></i> Thêm sản phẩm
+                    </button>
+                    <div class="search-box">
+                        <input type="text" id="product-search" placeholder="Tìm kiếm sản phẩm..." onkeyup="searchProducts()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                <div class="filters">
+                    <select id="category-filter" onchange="filterProducts()">
+                        <option value="">Tất cả danh mục</option>
+                        <option value="NUOC_NGOT">Nước ngọt</option>
+                        <option value="NUOC_SUOI">Nước suối</option>
+                        <option value="CA_PHE">Cà phê</option>
+                        <option value="TRA">Trà</option>
+                        <option value="NUOC_TANG_LUC">Nước tăng lực</option>
+                    </select>
+                    <select id="status-filter" onchange="filterProducts()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="CON_HANG">Còn hàng</option>
+                        <option value="HET_HANG">Hết hàng</option>
+                        <option value="TAM_NGUNG_BAN">Tạm ngưng bán</option>
+                    </select>
+                </div>
+                <div id="products-list" class="table-container"></div>
+            </div>
+
+            <!-- Inventory Page -->
+            <div id="inventory-page" class="page">
+                <div class="page-header">
+                    <select id="machine-select" onchange="loadInventoryByMachine()">
+                        <option value="">Chọn máy...</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showStockInModal()">
+                        <i class="fas fa-plus"></i> Nhập hàng
+                    </button>
+                </div>
+                <div id="inventory-list" class="table-container"></div>
+            </div>
+
+            <!-- Machines Page -->
+            <div id="machines-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="showAddMachineModal()">
+                        <i class="fas fa-plus"></i> Thêm máy
+                    </button>
+                </div>
+                <div id="machines-list" class="table-container"></div>
+            </div>
+
+            <!-- Orders Page -->
+            <div id="orders-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-primary" onclick="showCreateOrderModal()">
+                        <i class="fas fa-plus"></i> Tạo đơn hàng
+                    </button>
+                    <div class="filters">
+                        <select id="order-status-filter" onchange="filterOrders()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="PENDING">Chờ xử lý</option>
+                            <option value="PAID">Đã thanh toán</option>
+                            <option value="DISPENSED">Đã xả hàng</option>
+                            <option value="COMPLETED">Hoàn thành</option>
+                            <option value="CANCELLED">Đã hủy</option>
+                        </select>
+                        <input type="date" id="order-date-filter" onchange="filterOrders()">
+                    </div>
+                </div>
+                <div id="orders-list" class="table-container"></div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="payments-page" class="page">
+                <div class="page-header">
+                    <h3>Thanh toán QR PayOS</h3>
+                </div>
+                <div id="payment-transactions" class="table-container"></div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports-page" class="page">
+                <div class="page-header">
+                    <select id="report-period" onchange="loadReports()">
+                        <option value="day">Theo ngày</option>
+                        <option value="week">Theo tuần</option>
+                        <option value="month">Theo tháng</option>
+                    </select>
+                    <input type="date" id="report-start-date" onchange="loadReports()">
+                    <input type="date" id="report-end-date" onchange="loadReports()">
+                </div>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Doanh thu</h3>
+                        <div id="revenue-chart" class="chart-container"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>Top sản phẩm</h3>
+                        <div id="top-products" class="table-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Page -->
+            <div id="notifications-page" class="page">
+                <div class="page-header">
+                    <button class="btn btn-secondary" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double"></i> Đánh dấu tất cả đã đọc
+                    </button>
+                </div>
+                <div id="notifications-list" class="notifications-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy Bán Nước</title>
+    <link rel="stylesheet" href="/css/vending-machine.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="vending-machine-container">
+        <!-- Header -->
+        <div class="vm-header">
+            <div class="vm-logo">
+                <i class="fas fa-tint"></i>
+                <h1>Máy Bán Nước Tự Động</h1>
+            </div>
+            <div class="vm-machine-info">
+                <span id="machine-name">Đang tải...</span>
+                <span id="machine-location"></span>
+                <button class="btn-refresh" onclick="refreshProducts()" title="Làm mới danh sách sản phẩm" style="margin-left: 1rem; padding: 0.5rem; background: rgba(255,255,255,0.2); border: none; border-radius: 4px; color: white; cursor: pointer;">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="vm-main">
+            <!-- Product Grid -->
+            <div class="vm-products-section" id="products-section">
+                <h2>Chọn sản phẩm</h2>
+                <div class="products-grid" id="products-grid">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Đang tải sản phẩm...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Section -->
+            <div class="vm-cart-section" id="cart-section" style="display: none;">
+                <h2>Giỏ hàng</h2>
+                <div class="cart-items" id="cart-items"></div>
+                <div class="cart-total">
+                    <div class="total-row">
+                        <span>Tổng cộng:</span>
+                        <span id="cart-total">0 đ</span>
+                    </div>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn btn-secondary" onclick="clearCart()">
+                        <i class="fas fa-trash"></i> Xóa giỏ hàng
+                    </button>
+                    <button class="btn btn-primary" onclick="checkout()">
+                        <i class="fas fa-credit-card"></i> Thanh toán
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment Section -->
+            <div class="vm-payment-section" id="payment-section" style="display: none;">
+                <h2>Thanh toán</h2>
+                <div class="payment-info">
+                    <div class="order-info">
+                        <p><strong>Mã đơn hàng:</strong> <span id="order-code"></span></p>
+                        <p><strong>Tổng tiền:</strong> <span id="payment-total"></span></p>
+                    </div>
+                    <div class="qr-code-container">
+                        <p class="qr-instruction">Quét mã QR để thanh toán</p>
+                        <div id="qr-code-display"></div>
+                        <p class="qr-note">Hoặc click vào nút bên dưới để thanh toán</p>
+                        <a id="checkout-url" href="#" target="_blank" class="btn btn-primary btn-large">
+                            <i class="fas fa-external-link-alt"></i> Thanh toán qua PayOS
+                        </a>
+                    </div>
+                    <div class="payment-status" id="payment-status">
+                        <div class="status-loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Đang chờ thanh toán...</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="cancelPayment()">
+                    <i class="fas fa-times"></i> Hủy đơn hàng
+                </button>
+            </div>
+
+            <!-- Success Section -->
+            <div class="vm-success-section" id="success-section" style="display: none;">
+                <div class="success-content">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Thanh toán thành công!</h2>
+                    <p>Đơn hàng của bạn đang được xử lý...</p>
+                    <div class="success-info">
+                        <p><strong>Mã đơn hàng:</strong> <span id="success-order-code"></span></p>
+                        <p><strong>Số tiền:</strong> <span id="success-amount"></span></p>
+                    </div>
+                    <button class="btn btn-primary btn-large" onclick="resetMachine()">
+                        <i class="fas fa-redo"></i> Mua tiếp
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="vm-footer">
+            <p>Hỗ trợ: 1900-xxxx | Email: support@example.com</p>
+        </div>
+    </div>
+
+    <script src="/js/vending-machine.js"></script>
+</body>
+</html>
+
